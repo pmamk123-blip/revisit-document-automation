@@ -1,0 +1,12 @@
+{
+  "name": "revisit-automation",
+  "version": "1.0.0",
+  "description": "리비짓 도입 초기 자동화 앱",
+  "private": true,
+  "scripts": {
+    "dev:server": "cd server && npm run dev",
+    "dev:admin": "cd admin && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "install:all": "npm install && cd server && npm install && cd ../admin && npm install && cd ../client && npm install"
+  }
+}
