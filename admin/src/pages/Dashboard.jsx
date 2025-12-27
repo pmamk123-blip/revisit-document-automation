@@ -8,16 +8,28 @@ const stageLabels = {
     contracting: '계약 진행 중'
 };
 
-const documentLabels = {
-    none: '미제출',
-    partial: '일부 제출',
-    complete: '완료'
-};
-
 const contractLabels = {
     not_sent: '미전달',
     sent: '전달 완료',
     signed: '날인 완료'
+};
+
+
+
+const getBadgeClass = (status) => {
+    switch (status) {
+        case 'decision': return 'badge-decision';
+        case 'collecting': return 'badge-collecting';
+        case 'completed': return 'badge-completed';
+        case 'contracting': return 'badge-contracting';
+
+        // Contract status
+        case 'not_sent': return 'status-gray';
+        case 'sent': return 'status-orange';
+        case 'signed': return 'status-blue';
+
+        default: return 'status-gray';
+    }
 };
 
 function Dashboard() {
@@ -49,145 +61,115 @@ function Dashboard() {
     };
 
     if (loading) {
-        return (
-            <div className="loading">
-                <div className="spinner"></div>
-            </div>
-        );
+        return <div style={{ padding: '40px', textAlign: 'center' }}>Loading...</div>;
     }
 
     return (
         <div>
-            <header className="page-header">
-                <h1 className="page-title">대시보드</h1>
-                <p className="page-subtitle">리비짓 도입 현황을 한눈에 확인하세요</p>
-            </header>
+            <div style={{ marginBottom: '32px' }}>
+                <h1 style={{ fontSize: '2rem', fontWeight: 600, marginBottom: '8px' }}>대시보드</h1>
+                <p style={{ color: 'var(--color-text-secondary)' }}>리비짓 도입 및 운영 현황</p>
+            </div>
 
-            {/* Stats Cards */}
-            <div className="stats-grid">
-                <div className="stat-card">
-                    <div className="stat-value">{stats?.total || 0}</div>
-                    <div className="stat-label">전체 병원</div>
+            {/* Key Metrics - Clean & Bold */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '24px', marginBottom: '40px' }}>
+                <div className="card stat-card-clean" style={{ marginBottom: 0, alignItems: 'flex-start', padding: '32px' }}>
+                    <div className="text-muted text-sm font-semibold" style={{ marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>전체 병원</div>
+                    <div style={{ fontSize: '3rem', fontWeight: 700, color: 'var(--color-text-primary)', lineHeight: 1 }}>{stats?.total || 0}</div>
                 </div>
-                <div className="stat-card info">
-                    <div className="stat-value">{stats?.byStage?.collecting || 0}</div>
-                    <div className="stat-label">서류 수집 중</div>
+                <div className="card stat-card-clean" style={{ marginBottom: 0, alignItems: 'flex-start', padding: '32px' }}>
+                    <div className="text-muted text-sm font-semibold" style={{ marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>서류 수집 중</div>
+                    <div style={{ fontSize: '3rem', fontWeight: 700, color: 'var(--color-text-primary)', lineHeight: 1 }}>{stats?.byStage?.collecting || 0}</div>
                 </div>
-                <div className="stat-card success">
-                    <div className="stat-value">{stats?.byDocumentStatus?.complete || 0}</div>
-                    <div className="stat-label">서류 완료</div>
+                <div className="card stat-card-clean" style={{ marginBottom: 0, alignItems: 'flex-start', padding: '32px' }}>
+                    <div className="text-muted text-sm font-semibold" style={{ marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>서류 완료</div>
+                    <div style={{ fontSize: '3rem', fontWeight: 700, color: '#059669', lineHeight: 1 }}>{stats?.byDocumentStatus?.complete || 0}</div>
                 </div>
-                <div className="stat-card warning">
-                    <div className="stat-value">{stats?.byContractStatus?.signed || 0}</div>
-                    <div className="stat-label">계약 완료</div>
+                <div className="card stat-card-clean" style={{ marginBottom: 0, alignItems: 'flex-start', padding: '32px' }}>
+                    <div className="text-muted text-sm font-semibold" style={{ marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>계약 완료</div>
+                    <div style={{ fontSize: '3rem', fontWeight: 700, color: '#2563EB', lineHeight: 1 }}>{stats?.byContractStatus?.signed || 0}</div>
                 </div>
             </div>
 
-            {/* Stage Overview */}
-            <div className="card mb-lg">
-                <div className="card-header">
-                    <h3 className="card-title">도입 단계별 현황</h3>
-                </div>
-                <div className="stats-grid">
-                    {Object.entries(stageLabels).map(([key, label]) => (
-                        <div key={key} className="stat-card">
-                            <div className="stat-value">{stats?.byStage?.[key] || 0}</div>
-                            <div className="stat-label">{label}</div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            {/* Document Status */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--spacing-lg)' }}>
-                <div className="card">
-                    <div className="card-header">
-                        <h3 className="card-title">📄 서류 제출 현황</h3>
-                    </div>
-                    <div className="stats-grid">
-                        {Object.entries(documentLabels).map(([key, label]) => (
-                            <div key={key} className="stat-card">
-                                <div className="stat-value">{stats?.byDocumentStatus?.[key] || 0}</div>
-                                <div className="stat-label">{label}</div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                <div className="card">
-                    <div className="card-header">
-                        <h3 className="card-title">📋 계약 현황</h3>
-                    </div>
-                    <div className="stats-grid">
-                        {Object.entries(contractLabels).map(([key, label]) => (
-                            <div key={key} className="stat-card">
-                                <div className="stat-value">{stats?.byContractStatus?.[key] || 0}</div>
-                                <div className="stat-label">{label}</div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-
-            {/* Recent Hospitals */}
-            <div className="card mt-lg">
-                <div className="card-header">
-                    <h3 className="card-title">🏥 최근 등록 병원</h3>
-                    <Link to="/hospitals" className="btn btn-secondary btn-sm">
-                        전체 보기 →
-                    </Link>
-                </div>
-
-                {recentHospitals.length > 0 ? (
-                    <div className="table-container">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>병원명</th>
-                                    <th>담당자</th>
-                                    <th>도입 단계</th>
-                                    <th>서류 상태</th>
-                                    <th>계약 상태</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {recentHospitals.map(hospital => (
-                                    <tr key={hospital.id}>
-                                        <td>
-                                            <Link to={`/hospitals/${hospital.id}`} style={{ color: 'var(--color-primary-light)', textDecoration: 'none' }}>
-                                                {hospital.name}
-                                            </Link>
-                                        </td>
-                                        <td>{hospital.cx_manager || '-'}</td>
-                                        <td>
-                                            <span className={`badge badge-${hospital.adoption_stage}`}>
-                                                {stageLabels[hospital.adoption_stage] || hospital.adoption_stage}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span className={`badge badge-${hospital.document_status}`}>
-                                                {documentLabels[hospital.document_status] || hospital.document_status}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span className={`badge badge-${hospital.contract_status}`}>
-                                                {contractLabels[hospital.contract_status] || hospital.contract_status}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                ) : (
-                    <div className="empty-state">
-                        <div className="empty-state-icon">🏥</div>
-                        <p className="empty-state-text">등록된 병원이 없습니다</p>
-                        <Link to="/hospitals" className="btn btn-primary mt-md">
-                            병원 등록하기
+            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '32px' }}>
+                {/* Recent Hospitals Table */}
+                <div>
+                    <div className="flex-between mb-4">
+                        <h3 className="text-lg font-semibold">최근 등록 병원</h3>
+                        <Link to="/hospitals" className="btn btn-ghost" style={{ fontSize: '0.875rem' }}>
+                            전체 보기 →
                         </Link>
                     </div>
-                )}
+
+                    <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                        <div className="table-container">
+                            <table style={{ margin: 0 }}>
+                                <thead>
+                                    <tr>
+                                        <th style={{ backgroundColor: '#fff' }}>병원명</th>
+                                        <th style={{ backgroundColor: '#fff' }}>담당자</th>
+                                        <th style={{ backgroundColor: '#fff' }}>상태</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {recentHospitals.map(hospital => (
+                                        <tr key={hospital.id}>
+                                            <td>
+                                                <Link to={`/hospitals/${hospital.id}`} style={{ fontWeight: 600, color: 'inherit', textDecoration: 'none' }}>
+                                                    {hospital.name}
+                                                </Link>
+                                            </td>
+                                            <td>{hospital.cx_manager || '-'}</td>
+                                            <td>
+                                                <span className={`badge ${getBadgeClass(hospital.adoption_stage)}`}>
+                                                    {stageLabels[hospital.adoption_stage]}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                    {recentHospitals.length === 0 && (
+                                        <tr>
+                                            <td colSpan="3" style={{ textAlign: 'center', padding: '40px' }}>데이터가 없습니다.</td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Status Breakdown List */}
+                <div>
+                    <h3 className="text-lg font-semibold mb-4">단계별 현황</h3>
+                    <div className="card" style={{ padding: '0' }}>
+                        {Object.entries(stageLabels).map(([key, label], i) => (
+                            <div key={key} style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                padding: '16px 24px',
+                                borderBottom: i < Object.keys(stageLabels).length - 1 ? '1px solid var(--color-border-subtle)' : 'none'
+                            }}>
+                                <span className={stats?.byStage?.[key] > 0 ? 'font-medium' : 'text-muted'}>{label}</span>
+                                <span className="font-semibold">{stats?.byStage?.[key] || 0}</span>
+                            </div>
+                        ))}
+                    </div>
+
+                    <h3 className="text-lg font-semibold mb-4 mt-8">계약 현황</h3>
+                    <div className="card" style={{ padding: '0' }}>
+                        {Object.entries(contractLabels).map(([key, label], i) => (
+                            <div key={key} style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                padding: '16px 24px',
+                                borderBottom: i < Object.keys(contractLabels).length - 1 ? '1px solid var(--color-border-subtle)' : 'none'
+                            }}>
+                                <span className={stats?.byContractStatus?.[key] > 0 ? 'font-medium' : 'text-muted'}>{label}</span>
+                                <span className="font-semibold">{stats?.byContractStatus?.[key] || 0}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
             </div>
         </div>
     );
