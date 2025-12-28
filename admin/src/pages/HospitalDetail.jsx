@@ -3,9 +3,8 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 
 const stageLabels = {
     decision: '도입 결정',
-    collecting: '서류 수집 중',
     completed: '서류 완료',
-    contracting: '계약 진행 중'
+    contract_signed: '계약서 날인 완료'
 };
 
 const documentLabels = {
@@ -265,9 +264,15 @@ function HospitalDetail() {
                                     </span>
                                 </div>
                                 <div className="flex-between">
-                                    <span className="text-muted">도입 단계</span>
+                                    <span className="text-muted">서류 제출 현황</span>
+                                    <span className={`badge ${hospital.document_status === 'complete' ? 'status-green' : 'status-gray'}`}>
+                                        {documentLabels[hospital.document_status]}
+                                    </span>
+                                </div>
+                                <div className="flex-between">
+                                    <span className="text-muted">계약서 상태</span>
                                     <span className="badge status-gray">
-                                        {stageLabels[hospital.adoption_stage]}
+                                        {contractLabels[hospital.contract_status]}
                                     </span>
                                 </div>
 
@@ -392,7 +397,7 @@ function HospitalDetail() {
 
                     {/* Contract Status (Restored to Right Column) */}
                     <div className="card">
-                        <h3 className="text-lg font-semibold mb-4">📋 계약 상태</h3>
+                        <h3 className="text-lg font-semibold mb-4">📋 계약서 상태</h3>
 
                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '24px' }}>
                             {Object.entries(contractLabels).map(([key, label]) => (

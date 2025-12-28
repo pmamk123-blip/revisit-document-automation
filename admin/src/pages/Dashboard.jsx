@@ -3,9 +3,8 @@ import { Link } from 'react-router-dom';
 
 const stageLabels = {
     decision: '도입 결정',
-    collecting: '서류 수집 중',
     completed: '서류 완료',
-    contracting: '계약 진행 중'
+    contract_signed: '계약서 날인 완료'
 };
 
 const contractLabels = {
@@ -19,9 +18,8 @@ const contractLabels = {
 const getBadgeClass = (status) => {
     switch (status) {
         case 'decision': return 'badge-decision';
-        case 'collecting': return 'badge-collecting';
         case 'completed': return 'badge-completed';
-        case 'contracting': return 'badge-contracting';
+        case 'contract_signed': return 'badge-completed';
 
         // Contract status
         case 'not_sent': return 'status-gray';
@@ -68,7 +66,7 @@ function Dashboard() {
         <div>
             <div style={{ marginBottom: '32px' }}>
                 <h1 style={{ fontSize: '2rem', fontWeight: 600, marginBottom: '8px' }}>대시보드</h1>
-                <p style={{ color: 'var(--color-text-secondary)' }}>리비짓 도입 및 운영 현황</p>
+                <h3 className="text-lg font-semibold">리비짓 도입 및 운영 현황</h3>
             </div>
 
             {/* Key Metrics - Clean & Bold */}
@@ -77,10 +75,7 @@ function Dashboard() {
                     <div className="text-muted text-sm font-semibold" style={{ marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>전체 병원</div>
                     <div style={{ fontSize: '3rem', fontWeight: 700, color: 'var(--color-text-primary)', lineHeight: 1 }}>{stats?.total || 0}</div>
                 </div>
-                <div className="card stat-card-clean" style={{ marginBottom: 0, alignItems: 'flex-start', padding: '32px' }}>
-                    <div className="text-muted text-sm font-semibold" style={{ marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>서류 수집 중</div>
-                    <div style={{ fontSize: '3rem', fontWeight: 700, color: 'var(--color-text-primary)', lineHeight: 1 }}>{stats?.byStage?.collecting || 0}</div>
-                </div>
+
                 <div className="card stat-card-clean" style={{ marginBottom: 0, alignItems: 'flex-start', padding: '32px' }}>
                     <div className="text-muted text-sm font-semibold" style={{ marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>서류 완료</div>
                     <div style={{ fontSize: '3rem', fontWeight: 700, color: '#059669', lineHeight: 1 }}>{stats?.byDocumentStatus?.complete || 0}</div>
@@ -109,6 +104,8 @@ function Dashboard() {
                                         <th style={{ backgroundColor: '#fff' }}>병원명</th>
                                         <th style={{ backgroundColor: '#fff' }}>담당자</th>
                                         <th style={{ backgroundColor: '#fff' }}>상태</th>
+                                        <th style={{ backgroundColor: '#fff' }}>등록일</th>
+                                        <th style={{ backgroundColor: '#fff' }}>메모</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -125,11 +122,17 @@ function Dashboard() {
                                                     {stageLabels[hospital.adoption_stage]}
                                                 </span>
                                             </td>
+                                            <td className="text-muted text-sm">
+                                                {new Date(hospital.created_at).toLocaleDateString('ko-KR')}
+                                            </td>
+                                            <td className="text-muted text-sm">
+                                                {hospital.notes || '-'}
+                                            </td>
                                         </tr>
                                     ))}
                                     {recentHospitals.length === 0 && (
                                         <tr>
-                                            <td colSpan="3" style={{ textAlign: 'center', padding: '40px' }}>데이터가 없습니다.</td>
+                                            <td colSpan="5" style={{ textAlign: 'center', padding: '40px' }}>데이터가 없습니다.</td>
                                         </tr>
                                     )}
                                 </tbody>
@@ -140,7 +143,13 @@ function Dashboard() {
 
                 {/* Status Breakdown List */}
                 <div>
-                    <h3 className="text-lg font-semibold mb-4">단계별 현황</h3>
+                    <div className="flex-between mb-4">
+                        <h3 className="text-lg font-semibold">단계별 현황</h3>
+                        {/* Invisible spacer to align with 'View All' button */}
+                        <div className="btn btn-ghost" style={{ fontSize: '0.875rem', visibility: 'hidden', height: '40px' }}>
+                            전체 보기 →
+                        </div>
+                    </div>
                     <div className="card" style={{ padding: '0' }}>
                         {Object.entries(stageLabels).map(([key, label], i) => (
                             <div key={key} style={{

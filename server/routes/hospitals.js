@@ -76,9 +76,8 @@ router.get('/stats', async (req, res) => {
             total: getCount('SELECT COUNT(*) as count FROM hospitals'),
             byStage: {
                 decision: getCount("SELECT COUNT(*) as count FROM hospitals WHERE adoption_stage = 'decision'"),
-                collecting: getCount("SELECT COUNT(*) as count FROM hospitals WHERE adoption_stage = 'collecting'"),
                 completed: getCount("SELECT COUNT(*) as count FROM hospitals WHERE adoption_stage = 'completed'"),
-                contracting: getCount("SELECT COUNT(*) as count FROM hospitals WHERE adoption_stage = 'contracting'"),
+                contract_signed: getCount("SELECT COUNT(*) as count FROM hospitals WHERE adoption_stage = 'contract_signed'"),
             },
             byDocumentStatus: {
                 none: getCount("SELECT COUNT(*) as count FROM hospitals WHERE document_status = 'none'"),

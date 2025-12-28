@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 
 const stageLabels = {
     decision: '도입 결정',
-    collecting: '서류 수집 중',
     completed: '서류 완료',
     contracting: '계약 진행 중'
 };
@@ -23,7 +22,6 @@ const contractLabels = {
 const getBadgeClass = (status) => {
     switch (status) {
         case 'decision': return 'badge-decision';
-        case 'collecting': return 'badge-collecting';
         case 'completed': return 'badge-completed';
         case 'contracting': return 'badge-contracting';
 
@@ -47,10 +45,11 @@ function HospitalList() {
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
-    const [filterStage, setFilterStage] = useState('');
+    const [filterDocument, setFilterDocument] = useState('');
+    const [filterContract, setFilterContract] = useState('');
     const [newHospital, setNewHospital] = useState({
         name: '',
-        cx_manager: '',
+        cx_manager: '황소명',
         opening_status: 'operating',
         notes: ''
     });
@@ -82,11 +81,37 @@ function HospitalList() {
 
             if (res.ok) {
                 setShowModal(false);
-                setNewHospital({ name: '', cx_manager: '', opening_status: 'operating', notes: '' });
+                setNewHospital({ name: '', cx_manager: '황소명', opening_status: 'operating', notes: '' });
                 fetchHospitals();
             }
         } catch (error) {
             console.error('Error creating hospital:', error);
+        }
+    };
+
+    const handleStatusChange = async (e, id, field) => {
+        e.stopPropagation(); // Prevent row click
+        const newValue = e.target.value;
+
+        // Optimistic update
+        setHospitals(prev => prev.map(h =>
+            h.id === id ? { ...h, [field]: newValue } : h
+        ));
+
+        try {
+            const res = await fetch(`/api/hospitals/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ [field]: newValue })
+            });
+
+            if (!res.ok) {
+                throw new Error('Update failed');
+            }
+        } catch (err) {
+            console.error(err);
+            alert('상태 업데이트 중 오류가 발생했습니다.');
+            fetchHospitals(); // Revert on error
         }
     };
 
@@ -106,8 +131,9 @@ function HospitalList() {
 
     const filteredHospitals = hospitals.filter(h => {
         const matchesSearch = h.name.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesStage = !filterStage || h.adoption_stage === filterStage;
-        return matchesSearch && matchesStage;
+        const matchesDocument = !filterDocument || h.document_status === filterDocument;
+        const matchesContract = !filterContract || h.contract_status === filterContract;
+        return matchesSearch && matchesDocument && matchesContract;
     });
 
     if (loading) return <div style={{ padding: '40px', textAlign: 'center' }}>Loading...</div>;
@@ -117,7 +143,7 @@ function HospitalList() {
             <div className="flex-between" style={{ marginBottom: '32px' }}>
                 <div>
                     <h1 style={{ fontSize: '2rem', fontWeight: 600, marginBottom: '8px' }}>병원 관리</h1>
-                    <p style={{ color: 'var(--color-text-secondary)' }}>전체 병원 목록 및 관리</p>
+                    <h3 className="text-lg font-semibold">전체 병원 목록 및 관리</h3>
                 </div>
                 <button className="btn btn-primary" onClick={() => setShowModal(true)}>
                     새 병원 등록
@@ -136,12 +162,23 @@ function HospitalList() {
                 />
                 <select
                     className="select"
-                    value={filterStage}
-                    onChange={(e) => setFilterStage(e.target.value)}
+                    value={filterDocument}
+                    onChange={(e) => setFilterDocument(e.target.value)}
                     style={{ width: '160px' }}
                 >
-                    <option value="">전체 단계</option>
-                    {Object.entries(stageLabels).map(([key, label]) => (
+                    <option value="">서류 상태 (전체)</option>
+                    {Object.entries(documentLabels).map(([key, label]) => (
+                        <option key={key} value={key}>{label}</option>
+                    ))}
+                </select>
+                <select
+                    className="select"
+                    value={filterContract}
+                    onChange={(e) => setFilterContract(e.target.value)}
+                    style={{ width: '160px' }}
+                >
+                    <option value="">계약 상태 (전체)</option>
+                    {Object.entries(contractLabels).map(([key, label]) => (
                         <option key={key} value={key}>{label}</option>
                     ))}
                 </select>
@@ -161,7 +198,7 @@ function HospitalList() {
                                     <th>서류 상태</th>
                                     <th>계약 상태</th>
                                     <th>등록일</th>
-                                    <th style={{ textAlign: 'right' }}>관리</th>
+                                    <th style={{ textAlign: 'center' }}>관리</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -177,30 +214,61 @@ function HospitalList() {
                                         </td>
                                         <td>{hospital.cx_manager || '-'}</td>
                                         <td>
-                                            <span className={`badge ${getBadgeClass(hospital.opening_status)}`}>
-                                                {hospital.opening_status === 'operating' ? '운영 중' : '개원 예정'}
-                                            </span>
+                                            <select
+                                                className={`badge ${getBadgeClass(hospital.opening_status)}`}
+                                                style={{ border: 'none', cursor: 'pointer', appearance: 'none', paddingRight: '1rem', textAlign: 'center' }}
+                                                value={hospital.opening_status}
+                                                onChange={(e) => handleStatusChange(e, hospital.id, 'opening_status')}
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                <option value="operating">운영 중</option>
+                                                <option value="upcoming">개원 예정</option>
+                                            </select>
                                         </td>
                                         <td>
-                                            <span className={`badge ${getBadgeClass(hospital.adoption_stage)}`}>
-                                                {stageLabels[hospital.adoption_stage] || hospital.adoption_stage}
-                                            </span>
+                                            <select
+                                                className={`badge ${getBadgeClass(hospital.adoption_stage)}`}
+                                                style={{ border: 'none', cursor: 'pointer', appearance: 'none', paddingRight: '1rem', textAlign: 'center' }}
+                                                value={hospital.adoption_stage}
+                                                onChange={(e) => handleStatusChange(e, hospital.id, 'adoption_stage')}
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                {Object.entries(stageLabels).map(([key, label]) => (
+                                                    <option key={key} value={key}>{label}</option>
+                                                ))}
+                                            </select>
                                         </td>
                                         <td>
-                                            <span className={`badge ${getBadgeClass(hospital.document_status)}`}>
-                                                {documentLabels[hospital.document_status] || hospital.document_status}
-                                            </span>
+                                            <select
+                                                className={`badge ${getBadgeClass(hospital.document_status)}`}
+                                                style={{ border: 'none', cursor: 'pointer', appearance: 'none', paddingRight: '1rem', textAlign: 'center' }}
+                                                value={hospital.document_status}
+                                                onChange={(e) => handleStatusChange(e, hospital.id, 'document_status')}
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                {Object.entries(documentLabels).map(([key, label]) => (
+                                                    <option key={key} value={key}>{label}</option>
+                                                ))}
+                                            </select>
                                         </td>
                                         <td>
-                                            <span className={`badge ${getBadgeClass(hospital.contract_status)}`}>
-                                                {contractLabels[hospital.contract_status] || hospital.contract_status}
-                                            </span>
+                                            <select
+                                                className={`badge ${getBadgeClass(hospital.contract_status)}`}
+                                                style={{ border: 'none', cursor: 'pointer', appearance: 'none', paddingRight: '1rem', textAlign: 'center' }}
+                                                value={hospital.contract_status}
+                                                onChange={(e) => handleStatusChange(e, hospital.id, 'contract_status')}
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                {Object.entries(contractLabels).map(([key, label]) => (
+                                                    <option key={key} value={key}>{label}</option>
+                                                ))}
+                                            </select>
                                         </td>
                                         <td className="text-muted text-sm">
                                             {new Date(hospital.created_at).toLocaleDateString('ko-KR')}
                                         </td>
-                                        <td style={{ textAlign: 'right' }}>
-                                            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                                        <td style={{ textAlign: 'center' }}>
+                                            <div style={{ display: 'flex', justifyContent: 'center', gap: '8px' }}>
                                                 <Link to={`/hospitals/${hospital.id}`} className="btn btn-secondary" style={{ height: '32px', padding: '0 12px', fontSize: '0.8rem' }}>
                                                     상세
                                                 </Link>
@@ -254,14 +322,16 @@ function HospitalList() {
                             </div>
                             <div style={{ marginBottom: '16px' }}>
                                 <label style={{ display: 'block', marginBottom: '8px', fontWeight: 500 }}>담당 CX</label>
-                                <input
-                                    type="text"
-                                    className="input"
-                                    placeholder="담당자 이름"
+                                <select
+                                    className="select"
                                     value={newHospital.cx_manager}
                                     onChange={(e) => setNewHospital({ ...newHospital, cx_manager: e.target.value })}
                                     style={{ width: '100%' }}
-                                />
+                                >
+                                    <option value="한기훈">한기훈</option>
+                                    <option value="박민아">박민아</option>
+                                    <option value="황소명">황소명</option>
+                                </select>
                             </div>
                             <div style={{ marginBottom: '16px' }}>
                                 <label style={{ display: 'block', marginBottom: '8px', fontWeight: 500 }}>개원 상태</label>

@@ -73,10 +73,10 @@ router.put('/:hospitalId', async (req, res) => {
             return res.status(400).json({ error: 'Invalid contract status' });
         }
 
-        // 계약 진행 중 상태로 도입 단계 변경
+        // 계약 날인 완료 시 도입 단계 변경
         let adoptionStage = hospital.adoption_stage;
-        if (contract_status === 'sent' || contract_status === 'signed') {
-            adoptionStage = 'contracting';
+        if (contract_status === 'signed') {
+            adoptionStage = 'contract_signed';
         }
 
         const now = new Date().toISOString();

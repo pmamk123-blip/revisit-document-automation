@@ -226,9 +226,11 @@ async function updateDocumentStatus(hospitalId) {
     let adoptionStage = null;
     if (status === 'complete') {
         adoptionStage = 'completed';
-    } else if (status === 'partial') {
-        adoptionStage = 'collecting';
     }
+    // Partial status no longer triggers 'collecting' stage update
+    // else if (status === 'partial') {
+    //    adoptionStage = 'collecting';
+    // }
 
     const now = new Date().toISOString();
 

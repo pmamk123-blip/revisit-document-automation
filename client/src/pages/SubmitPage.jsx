@@ -89,6 +89,20 @@ function SubmitPage() {
         }
     };
 
+    const handleDragOver = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+    };
+
+    const handleDrop = (e, type) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleFileSelect(type, e.dataTransfer.files[0]);
+        }
+    };
+
     const handleSubmit = async () => {
         if (!businessFile || !telecomFile) {
             alert('모든 서류를 업로드해주세요.');
@@ -200,6 +214,8 @@ function SubmitPage() {
                     <div
                         className={`dropzone ${businessFile ? 'has-file' : ''}`}
                         onClick={() => businessInputRef.current?.click()}
+                        onDragOver={handleDragOver}
+                        onDrop={(e) => handleDrop(e, 'business')}
                     >
                         <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{businessFile ? '📄' : '📤'}</div>
                         {businessFile ? (
@@ -230,6 +246,8 @@ function SubmitPage() {
                     <div
                         className={`dropzone ${telecomFile ? 'has-file' : ''}`}
                         onClick={() => telecomInputRef.current?.click()}
+                        onDragOver={handleDragOver}
+                        onDrop={(e) => handleDrop(e, 'telecom')}
                     >
                         <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{telecomFile ? '📄' : '📤'}</div>
                         {telecomFile ? (
