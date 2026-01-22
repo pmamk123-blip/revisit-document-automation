@@ -4,7 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import { v4 as uuidv4 } from 'uuid';
 import { fileURLToPath } from 'url';
-import { getDatabase, saveDatabase } from '../models/database.js';
+import { query } from '../models/database.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,27 +13,6 @@ const router = express.Router();
 
 // 업로드 폴더 경로
 const uploadsDir = path.join(__dirname, '..', 'uploads');
-
-// Helper functions
-function rowToObject(columns, values) {
-    const obj = {};
-    columns.forEach((col, i) => {
-        obj[col] = values[i];
-    });
-    return obj;
-}
-
-function queryOne(db, sql, params = []) {
-    const stmt = db.prepare(sql);
-    stmt.bind(params);
-    const columns = stmt.getColumnNames();
-    let result = null;
-    if (stmt.step()) {
-        result = rowToObject(columns, stmt.get());
-    }
-    stmt.free();
-    return result;
-}
 
 // Multer 설정 (계약서용)
 const storage = multer.diskStorage({
@@ -59,11 +38,12 @@ const upload = multer({
 // 계약 상태 변경
 router.put('/:hospitalId', async (req, res) => {
     try {
-        const db = await getDatabase();
         const { hospitalId } = req.params;
         const { contract_status } = req.body;
 
-        const hospital = queryOne(db, 'SELECT * FROM hospitals WHERE id = ?', [hospitalId]);
+        const hospitals = await query('SELECT * FROM hospitals WHERE id = ?', [hospitalId]);
+        const hospital = hospitals[0];
+
         if (!hospital) {
             return res.status(404).json({ error: 'Hospital not found' });
         }
@@ -79,9 +59,9 @@ router.put('/:hospitalId', async (req, res) => {
             adoptionStage = 'contract_signed';
         }
 
-        const now = new Date().toISOString();
+        const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
 
-        db.run(`
+        await query(`
       UPDATE hospitals SET 
         contract_status = ?, 
         adoption_stage = ?,
@@ -89,10 +69,8 @@ router.put('/:hospitalId', async (req, res) => {
       WHERE id = ?
     `, [contract_status, adoptionStage, now, hospitalId]);
 
-        saveDatabase();
-
-        const updated = queryOne(db, 'SELECT * FROM hospitals WHERE id = ?', [hospitalId]);
-        res.json(updated);
+        const updated = await query('SELECT * FROM hospitals WHERE id = ?', [hospitalId]);
+        res.json(updated[0]);
     } catch (error) {
         console.error('Error updating contract status:', error);
         res.status(500).json({ error: 'Failed to update contract status' });
@@ -102,11 +80,10 @@ router.put('/:hospitalId', async (req, res) => {
 // 계약서 업로드
 router.post('/:hospitalId/upload', upload.single('file'), async (req, res) => {
     try {
-        const db = await getDatabase();
         const { hospitalId } = req.params;
 
-        const hospital = queryOne(db, 'SELECT * FROM hospitals WHERE id = ?', [hospitalId]);
-        if (!hospital) {
+        const hospitals = await query('SELECT * FROM hospitals WHERE id = ?', [hospitalId]);
+        if (!hospitals[0]) {
             return res.status(404).json({ error: 'Hospital not found' });
         }
 
@@ -116,17 +93,15 @@ router.post('/:hospitalId/upload', upload.single('file'), async (req, res) => {
 
         const id = uuidv4();
         const relativePath = path.relative(uploadsDir, req.file.path);
-        const now = new Date().toISOString();
+        const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
 
-        db.run(`
+        await query(`
       INSERT INTO documents (id, hospital_id, type, file_path, original_name, uploaded_at)
       VALUES (?, ?, ?, ?, ?, ?)
     `, [id, hospitalId, 'contract', relativePath, req.file.originalname, now]);
 
-        saveDatabase();
-
-        const document = queryOne(db, 'SELECT * FROM documents WHERE id = ?', [id]);
-        res.status(201).json(document);
+        const documents = await query('SELECT * FROM documents WHERE id = ?', [id]);
+        res.status(201).json(documents[0]);
     } catch (error) {
         console.error('Error uploading contract:', error);
         res.status(500).json({ error: 'Failed to upload contract' });

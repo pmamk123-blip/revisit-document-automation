@@ -3,8 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 
 const stageLabels = {
     decision: '도입 결정',
-    completed: '서류 완료',
-    contract_signed: '계약서 날인 완료'
+    completed: '서류 완료'
 };
 
 const documentLabels = {
@@ -13,11 +12,7 @@ const documentLabels = {
     complete: '완료'
 };
 
-const contractLabels = {
-    not_sent: '미전달',
-    sent: '전달 완료',
-    signed: '날인 완료'
-};
+
 
 const kakaoLabels = {
     has_not_business: '채널 있음 / 비즈니스 채널 아님',
@@ -27,54 +22,93 @@ const kakaoLabels = {
 
 const kakaoGuides = {
     has_not_business: {
-        title: '비즈니스 채널 전환 안내',
+        title: '비즈니스 채널 전환 및 관리자 초대 안내',
         content: `
-      <ol style="margin: 0; padding-left: 20px;">
-        <li>카카오톡 채널 관리자센터 로그인</li>
-        <li>설정 > 채널 정보 > 비즈니스 채널 전환 클릭</li>
-        <li>사업자 정보 입력 후 신청</li>
-        <li>승인까지 영업일 기준 1~3일 소요</li>
-      </ol>
-      <p style="margin-top: 12px; color: #b45309; font-weight: 500;">
-        ⚠️ 비즈니스 채널 전환 후 리비짓 관리자를 채널에 초대해주세요.
-      </p>
+      <div style="margin-bottom: 24px;">
+        <h4 style="margin: 0 0 12px 0; font-size: 1rem; font-weight: 600; color: #374151;">1. 관리자 초대 방법</h4>
+        <p style="margin: 0 0 8px 0; color: #4b5563;">
+          아래의 이미지를 참고하시어 두 계정을 관리자로 초대 부탁드립니다.
+        </p>
+        <p style="margin: 0; font-weight: 500; color: #374151;">
+          초대하실 계정 : <br/>
+          <span style="user-select: all; background: #f3f4f6; padding: 2px 4px; border-radius: 4px; color: #111;">khhan@motionlabs.kr</span>, 
+          <span style="user-select: all; background: #f3f4f6; padding: 2px 4px; border-radius: 4px; color: #111; margin-left: 4px;">mapark@motionlabs.kr</span>
+        </p>
+        <div style="margin-top: 12px;">
+          <img src="/kakao_admin_invite_guide.png" alt="관리자 초대 가이드" style="width: 100%; max-width: 600px; border-radius: 8px; border: 1px solid #e5e7eb; display: block;" />
+        </div>
+      </div>
+      <div style="padding-top: 16px; border-top: 1px solid #e5e7eb;">
+        <h4 style="margin: 0 0 12px 0; font-size: 1rem; font-weight: 600; color: #374151;">2. 카카오톡 비즈니스 채널 전환 방법</h4>
+        <ul style="margin: 0; padding-left: 20px; color: #4b5563;">
+          <li>카카오톡 비즈니스 채널 로그인</li>
+          <li>채널 > 비즈니스 심사 > 신청하기</li>
+        </ul>
+        <p style="margin: 12px 0 0 0; font-size: 0.9em; color: #374151;">
+          * 비즈니스 채널 전환 신청 시 '채널명'은 의료기관 개설허가증에 기재된 명칭과 동일하게 기재 부탁드립니다.<br/>
+          <span style="color: #666;">예) '리비짓의원'까지 표기가 되어 있는 경우 '리비짓의원'으로 동일하게 기재해 주세요.</span>
+        </p>
+      </div>
     `
     },
     has_business: {
         title: '관리자 초대 안내',
         content: `
-      <ol style="margin: 0; padding-left: 20px;">
-        <li>카카오톡 채널 관리자센터 > 설정 > 멤버 관리</li>
-        <li>'멤버 초대' 클릭</li>
-        <li>리비짓 관리자 계정 검색하여 초대</li>
-        <li>권한: '운영자' 이상 권한 부여</li>
-      </ol>
-      <p style="margin-top: 12px; color: #059669; font-weight: 500;">
-        ✅ 비즈니스 채널이 확인되었습니다. 관리자 초대만 완료해주세요.
+      <p style="margin: 0 0 16px 0; color: #059669; font-weight: 500;">
+        ✅ 비즈니스 채널이 확인되었습니다. 이미지를 참고하시어 아래의 두 계정을 관리자로 초대 부탁드립니다.
       </p>
+      <p style="margin: 0; font-weight: 500; color: #374151;">
+        초대하실 계정 : <br/>
+        <span style="user-select: all; background: #f3f4f6; padding: 2px 4px; border-radius: 4px; color: #111;">khhan@motionlabs.kr</span>, 
+        <span style="user-select: all; background: #f3f4f6; padding: 2px 4px; border-radius: 4px; color: #111; margin-left: 4px;">mapark@motionlabs.kr</span>
+      </p>
+      <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e7eb;">
+        <img src="/kakao_admin_invite_guide.png" alt="관리자 초대 가이드" style="width: 100%; max-width: 600px; border-radius: 8px; border: 1px solid #e5e7eb; display: block;" />
+      </div>
     `
     },
     none: {
         title: '채널 생성 안내',
         content: `
       <ol style="margin: 0; padding-left: 20px;">
-        <li><a href="https://center-pf.kakao.com" target="_blank" style="text-decoration: underline; color: inherit;">카카오톡 채널 관리자센터</a> 접속</li>
-        <li>새 채널 만들기</li>
-        <li>채널 정보 입력 (병원명, 프로필 이미지 등)</li>
-        <li>채널 생성 후 '비즈니스 채널' 전환 신청</li>
-        <li>승인까지 영업일 기준 1~3일 소요</li>
+        <li>
+            카카오톡 채널 관리자센터에 접속해주세요.<br/>
+            <a href="https://center-pf.kakao.com/login" target="_blank" style="text-decoration: underline; color: inherit;">https://center-pf.kakao.com/login</a>
+        </li>
+        <li style="margin-top: 8px;">
+            새 채널 만드는 방법을 확인하여 비즈니스 채널을 생성해주세요.<br/>
+            <a href="https://kakaobusiness.gitbook.io/main/channel/start" target="_blank" style="text-decoration: underline; color: inherit;">https://kakaobusiness.gitbook.io/main/channel/start</a>
+        </li>
+        <li style="margin-top: 8px;">
+            채널 정보 입력 시 아래의 내용을 꼭 확인해 주세요.
+            <div style="font-size: 0.9em; color: #666; margin-top: 4px; line-height: 1.5;">
+                * 병원의 카카오 비즈니스 채널 생성을 위해서는 사업자등록증으로 인증이 필요하여, 원장님 명의의 카카오 계정으로 생성해 주세요.<br/>
+                * [채널명]은 의료기관 개설허가증에 있는 명칭으로 기재가 필요합니다.<br/>
+                예) 리비짓의원까지 기재가 되어 있는 경우 -> '리비짓의원' 까지 기재해 주세요.
+            </div>
+        </li>
+        <li style="margin-top: 8px;">승인까지 영업일 기준 평균 1~3일 소요됩니다.</li>
+        <li style="margin-top: 8px;">비즈니스 채널 생성이 완료되면 아래의 이미지를 참고해서 두 계정을 관리자로 초대해 주세요.</li>
       </ol>
-      <p style="margin-top: 12px; color: #4b5563;">
-        ℹ️ 채널 생성 → 비즈니스 전환 → 관리자 초대 순서로 진행해주세요.
+      <p style="margin-top: 12px; margin-bottom: 0; font-weight: 500; color: #374151;">
+        📌 비즈니스 채널 생성 → 관리자 초대 순서로 진행해주세요.
       </p>
+      
+      <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5e7eb;">
+        <p style="font-weight: 500; margin-bottom: 8px; color: #374151;">
+            * 초대하실 계정 : <br/>
+            <span style="user-select: all; background: #f3f4f6; padding: 2px 4px; border-radius: 4px; color: #111;">khhan@motionlabs.kr</span>, 
+            <span style="user-select: all; background: #f3f4f6; padding: 2px 4px; border-radius: 4px; color: #111; margin-left: 4px;">mapark@motionlabs.kr</span>
+        </p>
+        <img src="/kakao_admin_invite_guide.png" alt="관리자 초대 가이드" style="width: 100%; max-width: 600px; border-radius: 8px; border: 1px solid #e5e7eb; display: block; margin-top: 12px;" />
+      </div>
     `
     }
 };
 
 const documentTypes = {
     business_registration: '사업자등록증',
-    telecom_certificate: '통신서비스 이용증명원',
-    contract: '계약서'
+    telecom_certificate: '통신서비스 이용증명원'
 };
 
 function HospitalDetail() {
@@ -123,31 +157,98 @@ function HospitalDetail() {
         }
     };
 
-    const handleContractStatusChange = async (status) => {
-        try {
-            const res = await fetch(`/api/contracts/${id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ contract_status: status })
-            });
 
-            if (res.ok) {
-                fetchHospital();
-            }
-        } catch (error) {
-            console.error('Error updating contract status:', error);
+    // 리마인더 설정 헬퍼 함수
+    const setReminderDays = async (days) => {
+        const date = new Date();
+        date.setDate(date.getDate() + days);
+        const newDate = date.toISOString().slice(0, 10);
+        setFormData({ ...formData, reminder_date: newDate });
+        await fetch(`/api/hospitals/${id}/reminder`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reminder_date: newDate })
+        });
+        fetchHospital();
+    };
+
+    const copySubmitLink = async () => {
+        const link = `${window.location.origin.replace(':5173', ':5174')}/submit/${id}`;
+
+        // Fallback for non-HTTPS environments (local IP, etc.)
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(link).then(() => {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+            }).catch(() => {
+                fallbackCopyText(link);
+            });
+        } else {
+            fallbackCopyText(link);
+        }
+
+        // 서류가 없고 리마인더가 설정되어 있지 않으면 2일 후로 자동 설정
+        if (hospital.document_status === 'none' && !hospital.reminder_date) {
+            await setReminderDays(2);
         }
     };
 
-    const copySubmitLink = () => {
-        const link = `${window.location.origin.replace(':5173', ':5174')}/submit/${id}`;
-        navigator.clipboard.writeText(link);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+    const fallbackCopyText = (text) => {
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        textArea.style.position = 'fixed';
+        textArea.style.left = '-999999px';
+        textArea.style.top = '-999999px';
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        try {
+            document.execCommand('copy');
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch (err) {
+            console.error('Failed to copy:', err);
+            alert('복사에 실패했습니다. 링크를 직접 선택해서 복사해주세요.');
+        }
+        document.body.removeChild(textArea);
     };
 
-    const handleDownload = (docId) => {
-        window.open(`/api/documents/file/${docId}`, '_blank');
+    const handleDownload = async (docId) => {
+        console.log('handleDownload called with docId:', docId);
+        if (!docId) {
+            console.error('Document ID is undefined');
+            alert('문서 ID가 없습니다.');
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/documents/file/${docId}`);
+            if (!response.ok) {
+                throw new Error('Download failed');
+            }
+
+            const blob = await response.blob();
+            const disposition = response.headers.get('content-disposition');
+            let filename = 'document';
+            if (disposition) {
+                const filenameMatch = disposition.match(/filename\*=UTF-8''(.+)/);
+                if (filenameMatch) {
+                    filename = decodeURIComponent(filenameMatch[1]);
+                }
+            }
+
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Download error:', error);
+            alert('다운로드 중 오류가 발생했습니다.');
+        }
     };
 
     if (loading) return <div style={{ padding: '40px', textAlign: 'center' }}>Loading...</div>;
@@ -171,7 +272,7 @@ function HospitalDetail() {
                     </div>
                 </div>
                 <button
-                    className={`btn ${editing ? 'btn-primary' : 'btn-secondary'}`}
+                    className={`btn ${editing ? 'btn-primary' : 'btn-secondary'} `}
                     onClick={editing ? handleUpdate : () => setEditing(true)}
                 >
                     {editing ? '저장' : '수정'}
@@ -265,22 +366,41 @@ function HospitalDetail() {
                                 </div>
                                 <div className="flex-between">
                                     <span className="text-muted">서류 제출 현황</span>
-                                    <span className={`badge ${hospital.document_status === 'complete' ? 'status-green' : 'status-gray'}`}>
+                                    <span className={`badge ${hospital.document_status === 'complete' ? 'status-green' : 'status-gray'} `}>
                                         {documentLabels[hospital.document_status]}
                                     </span>
                                 </div>
-                                <div className="flex-between">
-                                    <span className="text-muted">계약서 상태</span>
-                                    <span className="badge status-gray">
-                                        {contractLabels[hospital.contract_status]}
-                                    </span>
-                                </div>
 
-                                {hospital.notes && (
-                                    <div style={{ marginTop: '8px', padding: '16px', backgroundColor: '#f9fafb', borderRadius: '8px', fontSize: '0.9rem' }}>
-                                        {hospital.notes}
-                                    </div>
-                                )}
+
+                                {/* Notes section - always editable */}
+                                <div style={{ marginTop: '16px', borderTop: '1px solid #e5e7eb', paddingTop: '16px' }}>
+                                    <label className="text-sm font-medium mb-2 block" style={{ color: '#374151' }}>📝 메모</label>
+                                    <textarea
+                                        className="input"
+                                        style={{
+                                            height: '80px',
+                                            padding: '12px',
+                                            borderRadius: '8px',
+                                            width: '100%',
+                                            fontSize: '0.9rem',
+                                            resize: 'vertical'
+                                        }}
+                                        placeholder="메모를 입력하세요..."
+                                        value={formData.notes || ''}
+                                        onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                                        onBlur={(e) => {
+                                            // Auto-save on blur
+                                            if (e.target.value !== hospital.notes) {
+                                                fetch(`/api/hospitals/${id}`, {
+                                                    method: 'PUT',
+                                                    headers: { 'Content-Type': 'application/json' },
+                                                    body: JSON.stringify({ notes: e.target.value })
+                                                }).then(() => fetchHospital());
+                                            }
+                                        }}
+                                    />
+                                    <p className="text-muted text-sm" style={{ marginTop: '4px' }}>메모 입력 후 다른 곳을 클릭하면 자동 저장됩니다.</p>
+                                </div>
                             </div>
                         )}
                     </div>
@@ -356,14 +476,14 @@ function HospitalDetail() {
                     <div className="card">
                         <div className="flex-between mb-4">
                             <h3 className="text-lg font-semibold">📄 서류 현황</h3>
-                            <span className={`badge ${hospital.document_status === 'complete' ? 'status-green' : 'status-gray'}`}>
+                            <span className={`badge ${hospital.document_status === 'complete' ? 'status-green' : 'status-gray'} `}>
                                 {documentLabels[hospital.document_status]}
                             </span>
                         </div>
 
                         {hospital.documents && hospital.documents.length > 0 ? (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                                {hospital.documents.filter(d => d.type !== 'contract').map(doc => (
+                                {hospital.documents.map(doc => (
                                     <div key={doc.id} style={{
                                         display: 'flex',
                                         justifyContent: 'space-between',
@@ -381,7 +501,11 @@ function HospitalDetail() {
                                         <button
                                             className="btn btn-secondary"
                                             style={{ height: '32px', fontSize: '0.75rem', padding: '0 12px' }}
-                                            onClick={() => handleDownload(doc.id)}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                e.preventDefault();
+                                                handleDownload(doc.id);
+                                            }}
                                         >
                                             다운로드
                                         </button>
@@ -395,54 +519,103 @@ function HospitalDetail() {
                         )}
                     </div>
 
-                    {/* Contract Status (Restored to Right Column) */}
+                    {/* Reminder Section */}
                     <div className="card">
-                        <h3 className="text-lg font-semibold mb-4">📋 계약서 상태</h3>
-
-                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '24px' }}>
-                            {Object.entries(contractLabels).map(([key, label]) => (
-                                <button
-                                    key={key}
-                                    className={`btn ${hospital.contract_status === key ? 'btn-primary' : 'btn-secondary'}`}
-                                    style={{ height: '32px', fontSize: '0.8rem', flex: 1 }}
-                                    onClick={() => handleContractStatusChange(key)}
-                                >
-                                    {label}
-                                </button>
-                            ))}
-                        </div>
-
-                        {/* Contract Documents */}
-                        {hospital.documents && hospital.documents.filter(d => d.type === 'contract').length > 0 && (
+                        <h3 className="text-lg font-semibold mb-4">🔔 리마인더</h3>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            {/* 빠른 일자 설정 버튼 */}
                             <div>
-                                <div className="text-sm font-medium mb-2">계약서 파일</div>
-                                {hospital.documents.filter(d => d.type === 'contract').map(doc => (
-                                    <div key={doc.id} style={{
-                                        display: 'flex',
-                                        justifyContent: 'space-between',
-                                        alignItems: 'center',
-                                        padding: '12px',
-                                        backgroundColor: '#f9fafb',
-                                        borderRadius: '8px'
-                                    }}>
-                                        <div>
-                                            <div style={{ fontWeight: 500, fontSize: '0.9rem' }}>계약서</div>
-                                            <div style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>
-                                                {new Date(doc.uploaded_at).toLocaleDateString('ko-KR')}
-                                            </div>
-                                        </div>
-                                        <button
-                                            className="btn btn-secondary"
-                                            style={{ height: '32px', fontSize: '0.75rem', padding: '0 12px' }}
-                                            onClick={() => handleDownload(doc.id)}
-                                        >
-                                            다운로드
-                                        </button>
-                                    </div>
-                                ))}
+                                <label className="text-sm font-medium mb-2 block">빠른 설정</label>
+                                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                                    <button
+                                        className="btn btn-secondary"
+                                        style={{ fontSize: '0.85rem', padding: '6px 12px' }}
+                                        onClick={() => setReminderDays(1)}
+                                    >
+                                        +1일
+                                    </button>
+                                    <button
+                                        className="btn btn-secondary"
+                                        style={{ fontSize: '0.85rem', padding: '6px 12px' }}
+                                        onClick={() => setReminderDays(2)}
+                                    >
+                                        +2일
+                                    </button>
+                                    <button
+                                        className="btn btn-secondary"
+                                        style={{ fontSize: '0.85rem', padding: '6px 12px' }}
+                                        onClick={() => setReminderDays(3)}
+                                    >
+                                        +3일
+                                    </button>
+                                    <button
+                                        className="btn btn-secondary"
+                                        style={{ fontSize: '0.85rem', padding: '6px 12px' }}
+                                        onClick={() => setReminderDays(7)}
+                                    >
+                                        +7일
+                                    </button>
+                                </div>
                             </div>
-                        )}
+                            <div>
+                                <label className="text-sm font-medium mb-1 block">직접 선택</label>
+                                <input
+                                    type="date"
+                                    className="input"
+                                    value={formData.reminder_date || ''}
+                                    onChange={(e) => {
+                                        const newDate = e.target.value;
+                                        setFormData({ ...formData, reminder_date: newDate });
+                                        // Auto-save
+                                        fetch(`/api/hospitals/${id}/reminder`, {
+                                            method: 'PUT',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({ reminder_date: newDate || null })
+                                        }).then(() => fetchHospital());
+                                    }}
+                                    style={{ width: '100%' }}
+                                />
+                            </div>
+                            {hospital.reminder_date && (
+                                <div style={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    padding: '12px',
+                                    backgroundColor: hospital.reminder_date === new Date().toISOString().slice(0, 10) ? '#FEF3C7' : '#f9fafb',
+                                    borderRadius: '8px'
+                                }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <span>{hospital.reminder_date === new Date().toISOString().slice(0, 10) ? '🔔' : '📅'}</span>
+                                        <span style={{ fontWeight: 500 }}>
+                                            {hospital.reminder_date === new Date().toISOString().slice(0, 10)
+                                                ? '오늘 리마인더!'
+                                                : hospital.reminder_date}
+                                        </span>
+                                    </div>
+                                    <button
+                                        className="btn btn-ghost"
+                                        style={{ fontSize: '0.75rem', padding: '4px 8px', color: '#DC2626' }}
+                                        onClick={() => {
+                                            setFormData({ ...formData, reminder_date: null });
+                                            fetch(`/api/hospitals/${id}/reminder`, {
+                                                method: 'PUT',
+                                                headers: { 'Content-Type': 'application/json' },
+                                                body: JSON.stringify({ reminder_date: null })
+                                            }).then(() => fetchHospital());
+                                        }}
+                                    >
+                                        해제
+                                    </button>
+                                </div>
+                            )}
+                            <p className="text-muted text-sm">
+                                링크 복사 시 서류 미제출 병원은 2일 후 리마인더가 자동 설정됩니다.
+                            </p>
+                        </div>
                     </div>
+
+
                 </div>
             </div>
         </div >

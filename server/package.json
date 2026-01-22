@@ -9,10 +9,15 @@
         "dev": "node --watch index.js"
     },
     "dependencies": {
+        "bcrypt": "^6.0.0",
+        "cookie-parser": "^1.4.7",
         "cors": "^2.8.5",
+        "dotenv": "^17.2.3",
         "express": "^4.21.2",
+        "jsonwebtoken": "^9.0.3",
         "multer": "^1.4.5-lts.1",
-        "sql.js": "^1.11.0",
+        "mysql2": "^3.16.1",
+        "sql.js": "^1.13.0",
         "uuid": "^11.0.3"
     }
 }

@@ -3,28 +3,45 @@ import { useParams } from 'react-router-dom';
 
 const kakaoGuideMessages = {
     has_not_business: {
-        title: '카카오톡 비즈니스 채널 전환 및 관리자 초대',
-        content: `우리 병원 카카오톡 채널과 리비짓 연동을 위해 아래 계정을 관리자로 초대 부탁드립니다.
+        title: '비즈니스 채널 전환 및 관리자 초대 안내',
+        content: `1. 관리자 초대 방법
+: 아래의 이미지를 참고하시어 두 계정을 관리자로 초대 부탁드립니다.
+- 초대하실 계정 : khhan@motionlabs.kr, mapark@motionlabs.kr
 
-초대하실 계정: khhan@motionlabs.kr, mapark@motionlabs.kr
-
-카카오채널 전환 및 관리자를 초대하는 것이 빠른 설치를 위해 중요하여 먼저 진행해주시면 좋습니다! 관련하여 도움이 필요하신 경우에는 카카오톡 방으로 말씀해주세요.`
+2. 카카오톡 비즈니스 채널 전환 방법
+- 카카오톡 비즈니스 채널 로그인
+- 채널 > 비즈니스 심사 > 신청하기
+* 비즈니스 채널 전환 신청 시 '채널명'은 의료기관 개설허가증에 기재된 명칭과 동일하게 기재 부탁드립니다.
+예) '리비짓의원'까지 표기가 되어 있는 경우 '리비짓의원'으로 동일하게 기재해 주세요.`,
+        showImage: true
     },
     has_business: {
-        title: '카카오톡 채널 관리자 초대 안내',
-        content: `우리 병원 카카오톡 채널과 리비짓 연동을 위해 아래 계정을 관리자로 초대 부탁드립니다.
+        title: '관리자 초대 안내',
+        content: `✅ 비즈니스 채널이 확인되었습니다. 이미지를 참고하시어 아래의 두 계정을 관리자로 초대 부탁드립니다.
 
-초대하실 계정: khhan@motionlabs.kr, mapark@motionlabs.kr
-
-관리자를 초대하는 것이 빠른 설치를 위해 중요하여 먼저 진행해주시면 좋습니다! 관련하여 도움이 필요하신 경우에는 카카오톡 방으로 말씀해주세요.`
+초대하실 계정: khhan@motionlabs.kr, mapark@motionlabs.kr`,
+        showImage: true
     },
     none: {
         title: '카카오톡 채널 생성 안내',
-        content: `우리 병원 카카오톡 채널 생성을 위해서는 PC로 아래 보내드린 링크로 접속하셔서 우리 병원 채널 생성해주시면 됩니다.
-
+        content: `1. 카카오톡 채널 관리자센터에 접속해주세요.
 https://center-pf.kakao.com/login
 
-카카오채널 개설하는 것이 빠른 설치를 위해 중요하여, 가장 먼저 진행해주시는 것이 좋습니다.`
+2. 새 채널 만드는 방법을 확인하여 비즈니스 채널을 생성해주세요.
+https://kakaobusiness.gitbook.io/main/channel/start
+
+3. 채널 정보 입력 시 아래의 내용을 꼭 확인해 주세요.
+* 병원의 카카오 비즈니스 채널 생성을 위해서는 사업자등록증으로 인증이 필요하여, 원장님 명의의 카카오 계정으로 생성해 주세요.
+* [채널명]은 의료기관 개설허가증에 있는 명칭으로 기재가 필요합니다.
+예) 리비짓의원까지 기재가 되어 있는 경우 -> '리비짓의원' 까지 기재해 주세요.
+
+4. 승인까지 영업일 기준 평균 1~3일 소요됩니다.
+
+5. 비즈니스 채널 생성이 완료되면 아래 두 계정을 관리자로 초대해 주세요.
+초대하실 계정: khhan@motionlabs.kr, mapark@motionlabs.kr
+
+📌 비즈니스 채널 생성 → 관리자 초대 순서로 진행해주세요.`,
+        showImage: true
     }
 };
 
@@ -159,6 +176,21 @@ function SubmitPage() {
                             ) : line}
                         </div>
                     ))}
+                    {guide.showImage && (
+                        <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #e5e7eb' }}>
+                            <img
+                                src="/kakao_admin_invite_guide.png"
+                                alt="관리자 초대 가이드"
+                                style={{
+                                    width: '100%',
+                                    maxWidth: '600px',
+                                    borderRadius: '8px',
+                                    border: '1px solid #e5e7eb',
+                                    display: 'block'
+                                }}
+                            />
+                        </div>
+                    )}
                 </div>
             </div>
         );
@@ -181,7 +213,7 @@ function SubmitPage() {
                         <div className="hospital-badge">{hospital?.name}</div>
                     </div>
                 </main>
-                <footer className="footer" style={{ marginTop: 'auto', padding: '2rem', color: '#9CA3AF', fontSize: '0.875rem' }}>© 2024 Revisit</footer>
+                <footer className="footer" style={{ marginTop: 'auto', padding: '2rem', color: '#9CA3AF', fontSize: '0.875rem' }}>© Revisit</footer>
             </div>
         );
     }
@@ -239,9 +271,13 @@ function SubmitPage() {
                             <span className="badge" style={{ backgroundColor: '#FEE2E2', color: '#EF4444' }}>필수</span>
                         )}
                     </div>
-                    <p style={{ color: '#4B5563', fontSize: '0.925rem', marginBottom: '1rem' }}>
-                        최근 3개월 이내 발급된 증명원을 업로드해주세요.
+                    <p style={{ color: '#4B5563', fontSize: '0.925rem', marginBottom: '0.5rem' }}>
+                        병원 유선 전화 가입 증명서입니다. 통신사(KT, SKT, 유플러스) 고객센터에 문의하시면 발급 가능합니다.
                     </p>
+                    <ul style={{ color: '#4B5563', fontSize: '0.875rem', marginBottom: '1rem', paddingLeft: '1.2rem', lineHeight: 1.6 }}>
+                        <li><strong>사업자명</strong> 및 <strong>식별번호</strong>가 <strong style={{ color: '#DC2626' }}>마스킹 없이</strong> 모두 기재되도록 요청</li>
+                        <li><strong>최근 3개월 이내</strong> 발급분으로 준비</li>
+                    </ul>
 
                     <div
                         className={`dropzone ${telecomFile ? 'has-file' : ''}`}
@@ -286,7 +322,7 @@ function SubmitPage() {
                 </button>
             </main>
 
-            <footer className="footer" style={{ padding: '2rem', color: '#9CA3AF', fontSize: '0.875rem', textAlign: 'center' }}>© 2024 Revisit</footer>
+            <footer className="footer" style={{ padding: '2rem', color: '#9CA3AF', fontSize: '0.875rem', textAlign: 'center' }}>© Revisit</footer>
         </div>
     );
 }
